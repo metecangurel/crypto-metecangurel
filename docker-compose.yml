@@ -1,0 +1,30 @@
+version: '3.9'
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    depends_on:
+      - redis
+    environment:
+      PORT: 4000
+      REDIS_URL: redis://redis:6379
+      BINANCE_WS_URL: wss://fstream.binance.com/ws/!forceOrder@arr
+      JWT_SECRET: example-secret
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - '4000:4000'
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+    environment:
+      VITE_API_URL: http://localhost:4000
+    ports:
+      - '5173:80'
+    depends_on:
+      - backend
